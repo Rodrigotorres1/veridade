@@ -1,0 +1,11 @@
+params,mean_test_score,std_test_score
+"{'modelo__n_neighbors': 5, 'modelo__weights': 'uniform'}",0.9507362428836982,0.0050930836920077115
+"{'modelo__n_neighbors': 5, 'modelo__weights': 'distance'}",0.9541299559909033,0.0044780643069483725
+"{'modelo__n_neighbors': 15, 'modelo__weights': 'uniform'}",0.9660178553315211,0.003832969503704431
+"{'modelo__n_neighbors': 15, 'modelo__weights': 'distance'}",0.9689288881780659,0.0035809357476943096
+"{'modelo__n_neighbors': 25, 'modelo__weights': 'uniform'}",0.9712535030044419,0.004031880679786501
+"{'modelo__n_neighbors': 25, 'modelo__weights': 'distance'}",0.9740497614992623,0.0036214767467947404
+"{'modelo__n_neighbors': 50, 'modelo__weights': 'uniform'}",0.9752258889486459,0.004192579947359652
+"{'modelo__n_neighbors': 50, 'modelo__weights': 'distance'}",0.9776719520840458,0.003726419336067663
+"{'modelo__n_neighbors': 75, 'modelo__weights': 'uniform'}",0.9761402036603065,0.0038473152713181143
+"{'modelo__n_neighbors': 75, 'modelo__weights': 'distance'}",0.9780204769676599,0.0035478312850840835
