@@ -5,7 +5,7 @@
 
 **Disciplina:** Aprendizado de Máquina · CESAR School · 2026.2 · Turma B · Tema 1
 
-**Google Sites do projeto:** https://sites.google.com/view/SEU_LINK_AQUI
+**Google Sites do projeto:** https://sites.google.com/cesar.school/veridade-cesar
 
 ## Integrante
 
