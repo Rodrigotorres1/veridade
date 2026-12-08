@@ -76,6 +76,9 @@ def painel():
     k[4].metric("Falso adulto", pct(g["taxa_falso_adulto"]),
                 help="Menores que passaram como adultos (meta: ~1%). Só é medível na simulação, onde a idade real é conhecida.")
     k[5].metric("Erro médio de idade", "–" if g["mae"] is None else f"{g['mae']:.1f} anos")
+    tr = m.get("treino") or {}
+    st.caption(f"📦 **{tr.get('amostras', 0):,}".replace(",", ".") + "** amostras validadas e rotuladas disponibilizadas "
+               f"pelo Airflow para retreino ({pct(tr.get('pct_menores'))} de menores).")
 
     # --------------------------------------------------------- fluxo e decisões
     e, d = st.columns([3, 2])

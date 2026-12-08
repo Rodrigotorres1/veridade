@@ -3,14 +3,17 @@ data/raw/
 data/processed/*.parquet
 *.tar.gz
 *.zip
+# exceção: data/demo/capturas_demo.parquet é versionado (só embeddings do teste, sem imagens)
+# para que o docker compose funcione sem precisar rodar o notebook 01
 
-# MLflow / artefatos pesados
-mlruns/*
-!mlruns/.gitkeep
+# pesos de modelos: só os pequenos e necessários são versionados
 *.pt
 *.pth
-# exceção: o modelo final é pequeno e a API precisa dele
 !models/multiage/modelo.pt
+# modelos MultiAge registrados pelo notebook 04 no MLflow (~2 MB cada)
+!mlruns/**/modelo.pt
+
+# MLflow: a pasta mlruns É versionada (experimentos 01 a 05 dos notebooks)
 
 # Python
 __pycache__/

@@ -49,3 +49,15 @@ CREATE TABLE IF NOT EXISTS monitoramento (
     pct_bloqueados_18  REAL,
     alerta             TEXT
 );
+
+-- Conjunto pronto para (re)treino, alimentado pela DAG (tarefa disponibilizar_treino):
+-- só capturas validadas e com rótulo conhecido, no mesmo formato do bootstrap dataset.
+CREATE TABLE IF NOT EXISTS amostras_treino (
+    captura_id          TEXT PRIMARY KEY REFERENCES capturas (captura_id),
+    embedding           REAL[] NOT NULL,
+    idade               INTEGER NOT NULL,
+    menor_18            BOOLEAN NOT NULL,
+    origem              TEXT,
+    disponibilizado_em  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    dag_run_id          TEXT
+);

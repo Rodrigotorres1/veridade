@@ -165,7 +165,13 @@ def metricas():
         SELECT c.totem_id, count(*) AS processadas, avg(CASE WHEN p.menor_18 THEN 1.0 ELSE 0.0 END)::float AS pct_bloqueados_18
         FROM predicoes p JOIN capturas c USING (captura_id) GROUP BY 1 ORDER BY 1""")
     monit = _consulta("SELECT * FROM monitoramento ORDER BY registrado_em DESC LIMIT 60")
+    try:
+        treino = _consulta("""SELECT count(*) AS amostras,
+                                     avg(CASE WHEN menor_18 THEN 1.0 ELSE 0.0 END)::float AS pct_menores
+                              FROM amostras_treino""")[0]
+    except HTTPException:  # tabela ainda não criada (antes da primeira execução da DAG)
+        treino = {"amostras": 0, "pct_menores": None}
     return {"capturas": {"recebidas": sum(status.values()), "pendentes": status.get("pendente", 0),
                          "processadas": status.get("processada", 0), "invalidas": status.get("invalida", 0)},
             "geral": geral, "por_limiar": por_limiar, "por_minuto": por_minuto,
-            "por_totem": por_totem, "monitoramento": monit}
+            "por_totem": por_totem, "monitoramento": monit, "treino": treino}

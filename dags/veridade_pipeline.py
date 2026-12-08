@@ -1,6 +1,7 @@
 """DAG do VerIdade: processa as capturas recebidas dos totens a cada 1 minuto.
 
-  buscar_pendentes -> validar -> inferir (API MultiAge) -> monitorar -> registrar_mlflow
+  buscar_pendentes -> validar -> disponibilizar_treino (conjunto pronto para retreino)
+                             -> inferir (API MultiAge) -> monitorar -> registrar_mlflow
 
 A lógica de cada tarefa está em veridade_tarefas.py (testável sem o Airflow).
 """
@@ -13,7 +14,7 @@ import veridade_tarefas as t
 
 @dag(
     dag_id="veridade_pipeline",
-    description="Ingestão, validação, inferência e monitoramento das capturas dos totens",
+    description="Ingestão, preparação, disponibilização para treino, inferência e monitoramento das capturas dos totens",
     schedule=timedelta(minutes=1),
     start_date=datetime(2026, 11, 1),
     catchup=False,
@@ -31,6 +32,10 @@ def veridade_pipeline():
         return t.validar(ids)
 
     @task
+    def disponibilizar_treino(ids: list[str], run_id=None) -> int:
+        return t.disponibilizar_treino(ids, dag_run_id=run_id)
+
+    @task
     def inferir(ids: list[str], run_id=None) -> int:
         return t.inferir(ids, dag_run_id=run_id)
 
@@ -44,6 +49,7 @@ def veridade_pipeline():
 
     ids = buscar_pendentes()
     validos = validar(ids)
+    disponibilizar_treino(validos)
     n = inferir(validos)
     m = monitorar(n)
     registrar_mlflow(m, n)

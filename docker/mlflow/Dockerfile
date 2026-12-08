@@ -1,5 +1,5 @@
 FROM python:3.11-slim
-RUN pip install --no-cache-dir "mlflow>=3.5,<4"
+RUN pip install --no-cache-dir "mlflow==3.18.0"  # mesma versão usada nos notebooks
 WORKDIR /mlflow
 EXPOSE 5000
 # "db upgrade" atualiza o banco criado no Colab caso ele seja de uma versão anterior do MLflow

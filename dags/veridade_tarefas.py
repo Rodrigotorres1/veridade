@@ -1,6 +1,7 @@
 """Lógica das tarefas da DAG do VerIdade, sem dependência do Airflow (testável isoladamente).
 
-Etapas: buscar pendentes -> validar qualidade -> inferir via API -> monitorar o modelo -> registrar no MLflow.
+Etapas: buscar pendentes -> validar qualidade -> [disponibilizar para treino | inferir via API]
+        -> monitorar o modelo -> registrar no MLflow.
 """
 from __future__ import annotations
 
@@ -69,7 +70,46 @@ def validar(ids: list[str]) -> list[str]:
     return validos
 
 
-# ------------------------------------------------------------------ 3. inferência (disponibilização)
+# ------------------------------------------------------------------ 3a. disponibilização para treino
+SQL_TABELA_TREINO = """
+CREATE TABLE IF NOT EXISTS amostras_treino (
+    captura_id          TEXT PRIMARY KEY REFERENCES capturas (captura_id),
+    embedding           REAL[] NOT NULL,
+    idade               INTEGER NOT NULL,
+    menor_18            BOOLEAN NOT NULL,
+    origem              TEXT,
+    disponibilizado_em  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    dag_run_id          TEXT
+)"""
+
+
+def disponibilizar_treino(ids: list[str], dag_run_id: str | None = None) -> int:
+    """Copia as capturas validadas e rotuladas para a tabela amostras_treino.
+
+    É o conjunto que um retreino usaria: mesmo formato do bootstrap dataset (embedding + idade),
+    já validado e sem duplicatas (captura_id é chave primária). Na simulação, o rótulo é a idade
+    real do dataset; em produção, viria de uma verificação documental posterior.
+    """
+    with _conn() as conn, conn.cursor() as cur:
+        cur.execute(SQL_TABELA_TREINO)
+        if not ids:
+            cur.execute("SELECT count(*) FROM amostras_treino")
+            print(f"Nada novo para disponibilizar | total disponível para treino: {cur.fetchone()[0]}")
+            return 0
+        cur.execute("""
+            INSERT INTO amostras_treino (captura_id, embedding, idade, menor_18, origem, dag_run_id)
+            SELECT captura_id, embedding, idade_real, idade_real < 18, origem, %s
+            FROM capturas
+            WHERE captura_id = ANY(%s) AND idade_real IS NOT NULL
+            ON CONFLICT (captura_id) DO NOTHING""", (dag_run_id, ids))
+        novas = cur.rowcount
+        cur.execute("SELECT count(*), avg(CASE WHEN menor_18 THEN 1.0 ELSE 0.0 END)::float FROM amostras_treino")
+        total, pct = cur.fetchone()
+    print(f"{novas} amostras disponibilizadas para treino | total: {total} ({100 * (pct or 0):.1f}% menores)")
+    return novas
+
+
+# ------------------------------------------------------------------ 3b. inferência (disponibilização das predições)
 def inferir(ids: list[str], dag_run_id: str | None = None, tamanho_lote: int = 200) -> int:
     """Envia os embeddings para a API em lotes e grava as predições."""
     if not ids:

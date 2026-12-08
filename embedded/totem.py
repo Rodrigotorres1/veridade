@@ -27,12 +27,15 @@ HOST = os.getenv("MQTT_HOST", "localhost")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
 TOTENS = os.getenv("TOTENS", "totem-recife-01").split(",")
 INTERVALO = float(os.getenv("INTERVALO_S", "1.0"))
-ARQUIVO = os.getenv("FEATURES", "data/processed/features_farl.parquet")
+ARQUIVO_COMPLETO = "data/processed/features_farl.parquet"   # gerado pelo notebook 01
+ARQUIVO_DEMO = "data/demo/capturas_demo.parquet"              # versionado no GitHub
+ARQUIVO = os.getenv("FEATURES") or (ARQUIVO_COMPLETO if os.path.exists(ARQUIVO_COMPLETO) else ARQUIVO_DEMO)
 LIMITE = int(os.getenv("LIMITE_CAPTURAS", "0"))  # 0 = infinito (recomeça a lista ao final)
 SEMENTE = int(os.getenv("SEMENTE", "42"))
 
 
 def carregar_capturas() -> pd.DataFrame:
+    print(f"[totem] lendo {ARQUIVO}", flush=True)
     df = pd.read_parquet(ARQUIVO)
     df = df[df["split"].isin(["test", "test_externo"])].reset_index(drop=True)
     print(f"[totem] {len(df)} capturas disponíveis (UTKFace teste + FG-NET)", flush=True)

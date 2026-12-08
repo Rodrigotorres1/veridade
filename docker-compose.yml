@@ -65,7 +65,7 @@ services:
       TOTENS: "totem-recife-01,totem-recife-02,totem-olinda-01"
       INTERVALO_S: "1.0"           # uma captura por segundo (somando todos os totens)
     volumes:
-      - ./data/processed:/app/data/processed:ro
+      - ./data:/app/data   # usa data/processed/features_farl.parquet ou, se não existir, data/demo/capturas_demo.parquet
     depends_on:
       mosquitto: {condition: service_healthy}
       ingestor: {condition: service_started}
